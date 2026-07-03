@@ -1,0 +1,8 @@
+google-adk[eval]>=2.3.0
+mcp>=1.28.0
+python-dotenv>=1.0.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sqlalchemy>=2.0.0
+aiosqlite>=0.20.0
+greenlet>=3.0.0

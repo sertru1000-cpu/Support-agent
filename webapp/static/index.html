@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Here to Listen</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:," />
+</head>
+<body>
+  <div class="layout">
+    <div class="app">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">&#9679;</span>
+          <span class="brand-name">Here to Listen</span>
+        </div>
+        <div class="header-actions">
+          <button id="demo-crisis" class="pill-btn demo-crisis" type="button" title="Sends a preset trigger phrase to demonstrate the crisis guardrail">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3L21 19H3L12 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M12 9V13.5M12 16.2V16.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Demo: safety guardrail
+          </button>
+          <button id="legal-toggle" class="pill-btn legal-toggle" type="button" aria-haspopup="dialog">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" />
+              <path d="M12 8V8.01M12 11V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Legal &amp; availability
+          </button>
+          <button id="trace-toggle" class="pill-btn trace-toggle" type="button" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path d="M4 6H20M4 12H20M4 18H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Under the hood
+          </button>
+        </div>
+      </header>
+      <p class="disclosure">
+        AI companion &middot; not a licensed therapist &middot;
+        in danger? <strong>call or text 988</strong>, or call 911 &middot;
+        <button id="legal-toggle-inline" class="disclosure-link" type="button">restrictions &amp; legal info</button>
+      </p>
+
+      <main id="chat" class="chat" aria-live="polite">
+        <div class="bubble-row assistant">
+          <div class="bubble assistant">
+            Hi, I'm glad you're here. This is a space to talk through
+            whatever's on your mind &mdash; stress, a rough day, or
+            something bigger. What's going on for you right now?
+          </div>
+        </div>
+      </main>
+
+      <div id="breathing-widget" class="breathing-widget" hidden>
+        <div class="breathing-circle" id="breathing-circle"></div>
+        <div class="breathing-label" id="breathing-label">Breathe in...</div>
+        <button id="breathing-close" class="trace-close" type="button" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="mood-strip">
+        <span class="mood-strip-label">Quick check-in:</span>
+        <button class="mood-emoji" type="button" data-mood="great" data-intensity="9" title="Great">🙂</button>
+        <button class="mood-emoji" type="button" data-mood="okay" data-intensity="6" title="Okay">😐</button>
+        <button class="mood-emoji" type="button" data-mood="low" data-intensity="4" title="Low">😔</button>
+        <button class="mood-emoji" type="button" data-mood="anxious" data-intensity="7" title="Anxious">😟</button>
+        <button class="mood-emoji" type="button" data-mood="upset" data-intensity="8" title="Upset">😢</button>
+      </div>
+
+      <form id="composer" class="composer" autocomplete="off">
+        <textarea
+          id="input"
+          placeholder="Type how you're feeling..."
+          rows="1"
+          maxlength="4000"
+        ></textarea>
+        <button id="send" type="submit" aria-label="Send">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 12L20 4L13 20L11 13L4 12Z" fill="currentColor" />
+          </svg>
+        </button>
+      </form>
+    </div>
+
+    <aside id="trace-panel" class="trace-panel">
+      <div class="trace-header">
+        <span>Under the hood</span>
+        <button id="trace-close" class="trace-close" type="button" aria-label="Close panel">&times;</button>
+      </div>
+      <p class="trace-subtitle">
+        What the agent system actually does for each message &mdash;
+        safety checks, delegation to specialist agents, skill and MCP
+        server calls.
+      </p>
+
+      <div class="mood-chart-section">
+        <div class="mood-chart-title">Mood trend this session</div>
+        <div id="mood-chart" class="mood-chart">
+          <p class="trace-empty">No check-ins logged yet.</p>
+        </div>
+      </div>
+
+      <div id="trace-log" class="trace-log">
+        <p class="trace-empty">Send a message to see it in action.</p>
+      </div>
+    </aside>
+  </div>
+
+  <div id="legal-overlay" class="modal-overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+      <div class="modal-header">
+        <h2 id="legal-title">Legal &amp; availability notice</h2>
+        <button id="legal-close" class="trace-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>
+          This is a course capstone project, not a certified clinical or
+          crisis-response product. It has not been reviewed for legal or
+          regulatory compliance in any jurisdiction, and using it does not
+          create a therapeutic or clinical relationship of any kind.
+        </p>
+
+        <h3>State-level restrictions on AI mental-health tools</h3>
+        <p>
+          A growing number of US states specifically regulate AI systems
+          that provide mental-health support or "companion" chat
+          experiences. Rules vary and are changing quickly; examples of
+          the kinds of requirements that exist as of this writing include:
+        </p>
+        <ul>
+          <li>
+            <strong>Illinois</strong> &mdash; restricts AI from
+            independently providing therapy/psychotherapy services;
+            such services must be delivered or supervised by a licensed
+            professional.
+          </li>
+          <li>
+            <strong>Nevada</strong> &mdash; restricts marketing or
+            offering an AI system as a provider of professional mental
+            health or therapeutic services.
+          </li>
+          <li>
+            <strong>Utah</strong> &mdash; requires AI mental-health
+            chatbots to clearly disclose that the user is talking to AI
+            and restricts certain uses of users' mental-health data.
+          </li>
+          <li>
+            <strong>New York and California</strong> &mdash; impose
+            "companion chatbot" requirements, including recurring
+            reminders that the user is talking to AI and protocols for
+            detecting and referring signs of self-harm or suicidal
+            ideation to crisis resources.
+          </li>
+        </ul>
+        <p>
+          This list is illustrative and not exhaustive, and it is
+          <strong>not legal advice</strong>. If you intend to use or
+          extend this beyond a course demo, consult a lawyer about the
+          requirements that apply in your target jurisdiction(s) first.
+        </p>
+
+        <h3>Data handling</h3>
+        <p>
+          Conversation and mood check-in data is stored server-side (SQLite)
+          to keep continuity within a session and is never sold. This is a
+          demo deployment: storage is not durable across a server restart
+          or redeploy, and this app has not undergone a security or privacy
+          audit.
+        </p>
+
+        <h3>If you're in crisis</h3>
+        <p>
+          This app is not a crisis service. In the US, call or text
+          <strong>988</strong> (Suicide &amp; Crisis Lifeline) any time,
+          or call <strong>911</strong> if there is immediate danger.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
