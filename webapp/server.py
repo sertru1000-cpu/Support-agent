@@ -11,6 +11,7 @@ trace_plugin.py and support_agent/trace.py for how it's collected).
 
 import logging
 import os
+import re
 import sys
 import uuid
 
@@ -88,6 +89,52 @@ class ChatResponse(BaseModel):
     reply: str
     trace: list[TraceEntry] = []
     mood_log: list[MoodEntry] = []
+    breathing_phase: str | None = None
+
+
+# Matches the language-independent phase tag the root agent is instructed to
+# prepend to a breathing-pacing message (see ROOT_INSTRUCTION). Stripping it
+# here, server-side, keeps the tag out of the reply regardless of how the
+# frontend renders it, and means phase detection doesn't depend on matching
+# English breathing keywords in whatever language the model replies in.
+# NOT anchored to the start of the string: despite being told to make it the
+# very first character, the model sometimes writes a lead-in like "Great,
+# let's begin." before the tag. Searching the first stretch of the reply
+# (rather than requiring position 0) and removing the tag from wherever it
+# lands is what actually keeps it from leaking into the visible message.
+_BREATH_TAG_RE = re.compile(
+    r"[\s*_]*\[\[breath:(in|hold|out)\]\][\s*_]*\n?", re.IGNORECASE
+)
+_BREATH_TAG_SEARCH_WINDOW = 200
+
+# Fallback only: LLM instruction-following isn't 100% reliable, so if the
+# model skips the tag, fall back to matching English breathing keywords in
+# the reply text. This only helps for English conversations -- there's no
+# language-agnostic substitute for the tag -- but it's better than nothing
+# and restores the behavior this project shipped with before the tag existed.
+_BREATH_FALLBACK_RE = re.compile(
+    r"\bhold\b|breathe in|inhale|breathe out|exhale", re.IGNORECASE
+)
+
+
+def _guess_breathing_phase_fallback(reply: str) -> str | None:
+    match = _BREATH_FALLBACK_RE.search(reply)
+    if not match:
+        return None
+    token = match.group(0).lower()
+    if "hold" in token:
+        return "hold"
+    if "in" in token or "inhale" in token:
+        return "in"
+    return "out"
+
+
+def _extract_breathing_phase(reply: str) -> tuple[str, str | None]:
+    match = _BREATH_TAG_RE.search(reply[:_BREATH_TAG_SEARCH_WINDOW])
+    if match:
+        cleaned = reply[: match.start()] + reply[match.end():]
+        return cleaned.strip(), match.group(1).lower()
+    return reply, _guess_breathing_phase_fallback(reply)
 
 
 async def _get_mood_log(user_id: str, session_id: str) -> list[dict]:
@@ -147,8 +194,11 @@ async def chat(req: ChatRequest) -> ChatResponse:
                 "Sorry, I couldn't process that just now. "
                 "Please try sending your message again."
             )
+    reply, breathing_phase = _extract_breathing_phase(reply)
     mood_log = await _get_mood_log(req.session_id, req.session_id)
-    return ChatResponse(reply=reply, trace=trace, mood_log=mood_log)
+    return ChatResponse(
+        reply=reply, trace=trace, mood_log=mood_log, breathing_phase=breathing_phase
+    )
 
 
 @app.post("/api/mood", response_model=ChatResponse)

@@ -29,6 +29,17 @@
   --mood-2: #658c95;
   --mood-3: #3f6f7a;
   --mood-4: #345b64;
+
+  /* Negative-valence arm of the mood chart's diverging pair -- one hue
+     anchored to --crisis-ink, same ordinal validation as --mood-1..4.
+     Intensity alone (the old single-ramp design) can't show "better vs.
+     worse", only "how strong" -- e.g. "anxious" at 7/10 is a strong
+     feeling, not a good one. Sign (which arm) carries valence; shade
+     carries strength within that arm. */
+  --mood-neg-1: #bb977d;
+  --mood-neg-2: #a16f4c;
+  --mood-neg-3: #8a4b1f;
+  --mood-neg-4: #713e19;
 }
 
 * {
@@ -172,6 +183,29 @@ body {
 
 .bubble-row.assistant {
   justify-content: flex-start;
+}
+
+.welcome-row {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.welcome-illustration {
+  width: 220px;
+  max-width: 34%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 14px 34px rgba(38, 50, 56, 0.14);
+  flex-shrink: 0;
+  object-fit: cover;
+  animation: rise 0.3s ease-out;
+}
+
+@media (max-width: 720px) {
+  .welcome-illustration {
+    display: none;
+  }
 }
 
 .bubble {
@@ -589,12 +623,45 @@ body {
 }
 
 .mood-chart-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
   margin-bottom: 8px;
+}
+
+.mood-chart-legend {
+  display: flex;
+  gap: 10px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.mood-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mood-chart-legend .swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.mood-chart-legend .swatch.pos {
+  background: var(--mood-3);
+}
+
+.mood-chart-legend .swatch.neg {
+  background: var(--mood-neg-3);
 }
 
 .mood-chart {
@@ -604,8 +671,13 @@ body {
 .mood-chart svg {
   display: block;
   width: 100%;
-  height: 84px;
+  height: 108px;
   overflow: visible;
+}
+
+.mood-chart-baseline {
+  stroke: var(--trace-border);
+  stroke-width: 1;
 }
 
 .mood-bar {
@@ -642,40 +714,92 @@ body {
   color: var(--ink-soft);
 }
 
-/* --- Breathing widget (visual accompaniment to the box-breathing skill) --- */
+/* --- Breathing indicator: its own quiet column to the LEFT of the chat,
+   not chrome pinned to the page edge and not crammed into the message
+   flow -- just a calm ambient companion to the exercise while it's live. */
 
-.breathing-widget {
+.breathing-side {
+  width: 108px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 20px;
-  border-top: 1px solid var(--border);
-  background: #f3f7f6;
+  justify-content: center;
+  padding: 24px 10px;
 }
 
-.breathing-widget[hidden] {
+.breathing-side[hidden] {
   display: none;
 }
 
-.breathing-circle {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--mood-3), var(--user-bubble-to));
-  flex-shrink: 0;
-  animation: breathe 8s ease-in-out infinite;
+.breathing-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
 }
 
-@keyframes breathe {
-  0%   { transform: scale(0.7); }
-  25%  { transform: scale(1.15); }
-  50%  { transform: scale(1.15); }
-  75%  { transform: scale(0.7); }
-  100% { transform: scale(0.7); }
+.breathing-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mood-3), var(--user-bubble-to));
+  transform: scale(0.85);
+  /* Deliberately the ONLY thing that ever animates this element's size --
+     no CSS `animation`/@keyframes anywhere for it. app.js sets `transform`
+     directly (both for the idle "getting ready" pulse and for each
+     detected breathing phase) and this transition just smooths the jump.
+     Mixing a CSS animation and transition-driven inline styles on the same
+     property is what caused the circle to freeze instead of transitioning
+     when switching from the idle pulse to a phase. */
+  transition: transform 3.5s ease-in-out;
 }
 
 .breathing-label {
-  flex: 1;
-  font-size: 13px;
-  color: var(--ink);
+  font-size: 12px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.breathing-close {
+  position: absolute;
+  top: -18px;
+  right: -14px;
+  border: none;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 4px;
+}
+
+@media (max-width: 860px) {
+  .breathing-side {
+    position: fixed;
+    left: 14px;
+    bottom: 96px;
+    width: auto;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--trace-border);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    z-index: 15;
+  }
+
+  .breathing-group {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .breathing-circle {
+    width: 30px;
+    height: 30px;
+  }
+
+  .breathing-close {
+    position: static;
+    margin-left: 4px;
+  }
 }

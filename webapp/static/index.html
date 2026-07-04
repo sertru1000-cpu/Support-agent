@@ -9,6 +9,14 @@
 </head>
 <body>
   <div class="layout">
+    <aside id="breathing-side" class="breathing-side" hidden>
+      <div class="breathing-group">
+        <button id="breathing-close" class="breathing-close" type="button" aria-label="Dismiss">&times;</button>
+        <div class="breathing-circle" id="breathing-circle"></div>
+        <div class="breathing-label" id="breathing-label">Breathe in...</div>
+      </div>
+    </aside>
+
     <div class="app">
       <header class="app-header">
         <div class="brand">
@@ -45,28 +53,33 @@
       </p>
 
       <main id="chat" class="chat" aria-live="polite">
-        <div class="bubble-row assistant">
+        <div class="bubble-row assistant welcome-row">
           <div class="bubble assistant">
             Hi, I'm glad you're here. This is a space to talk through
             whatever's on your mind &mdash; stress, a rough day, or
             something bigger. What's going on for you right now?
           </div>
+          <img
+            class="welcome-illustration"
+            src="/assets/companion-illustration.jpg"
+            alt=""
+            aria-hidden="true"
+          />
         </div>
       </main>
 
-      <div id="breathing-widget" class="breathing-widget" hidden>
-        <div class="breathing-circle" id="breathing-circle"></div>
-        <div class="breathing-label" id="breathing-label">Breathe in...</div>
-        <button id="breathing-close" class="trace-close" type="button" aria-label="Close">&times;</button>
-      </div>
-
       <div class="mood-strip">
         <span class="mood-strip-label">Quick check-in:</span>
-        <button class="mood-emoji" type="button" data-mood="great" data-intensity="9" title="Great">🙂</button>
-        <button class="mood-emoji" type="button" data-mood="okay" data-intensity="6" title="Okay">😐</button>
-        <button class="mood-emoji" type="button" data-mood="low" data-intensity="4" title="Low">😔</button>
-        <button class="mood-emoji" type="button" data-mood="anxious" data-intensity="7" title="Anxious">😟</button>
-        <button class="mood-emoji" type="button" data-mood="upset" data-intensity="8" title="Upset">😢</button>
+        <button class="mood-emoji" type="button" data-mood="distressed" data-intensity="10" title="Distressed (10/10)">😭</button>
+        <button class="mood-emoji" type="button" data-mood="upset" data-intensity="8" title="Upset (8/10)">😢</button>
+        <button class="mood-emoji" type="button" data-mood="anxious" data-intensity="6" title="Anxious (6/10)">😟</button>
+        <button class="mood-emoji" type="button" data-mood="low" data-intensity="4" title="Low (4/10)">😔</button>
+        <button class="mood-emoji" type="button" data-mood="uneasy" data-intensity="2" title="A little uneasy (2/10)">😕</button>
+        <button class="mood-emoji" type="button" data-mood="okay" data-intensity="2" title="Okay (2/10)">🙂</button>
+        <button class="mood-emoji" type="button" data-mood="good" data-intensity="4" title="Good (4/10)">😊</button>
+        <button class="mood-emoji" type="button" data-mood="happy" data-intensity="6" title="Happy (6/10)">😄</button>
+        <button class="mood-emoji" type="button" data-mood="great" data-intensity="8" title="Great (8/10)">🤩</button>
+        <button class="mood-emoji" type="button" data-mood="amazing" data-intensity="10" title="Amazing (10/10)">🥰</button>
       </div>
 
       <form id="composer" class="composer" autocomplete="off">
@@ -96,7 +109,13 @@
       </p>
 
       <div class="mood-chart-section">
-        <div class="mood-chart-title">Mood trend this session</div>
+        <div class="mood-chart-title">
+          <span>Mood trend this session</span>
+          <span class="mood-chart-legend">
+            <span><i class="swatch pos"></i>better</span>
+            <span><i class="swatch neg"></i>harder</span>
+          </span>
+        </div>
         <div id="mood-chart" class="mood-chart">
           <p class="trace-empty">No check-ins logged yet.</p>
         </div>
